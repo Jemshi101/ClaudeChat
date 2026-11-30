@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.53.0"
+version = "2.53.1"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,8 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.53.1: Claude writes a short summary of a plan in the chat before the plan card, and for a revised
+                  plan what changed, instead of only after Keep planning.</li>
               <li>2.53.0: Voice input, commands, rules and memory. A mic next to the send button: local Whisper records
                   and transcribes on your computer (brew install whisper-cpp, then Download a model in Settings), or
                   the system's dictation. New Commands page to add, edit and delete your / commands, and Rules &amp;

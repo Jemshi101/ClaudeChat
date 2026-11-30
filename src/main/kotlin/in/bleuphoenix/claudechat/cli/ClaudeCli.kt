@@ -23,6 +23,15 @@ object ClaudeCli {
             "create one task per to-do, using the to-do's text as the task's subject, and mark each task completed as " +
             "soon as that step is done; the plan's to-dos are ticked off from them."
 
+    /**
+     * The plan card shows only the plan's title and outline, and Claude tends to call ExitPlanMode straight away, so
+     * its summary used to come only after Keep planning. Asks for the summary in the chat first.
+     */
+    const val PLAN_SUMMARY_PROMPT =
+        "Before you call ExitPlanMode, first write a short summary of the plan as a normal chat message: what will " +
+            "change and how, in a few bullets, plus any open questions or risks. When you present a revised plan, " +
+            "summarize what changed since the previous version instead. Then call ExitPlanMode in the same turn."
+
     /** Bold is what the chat makes stand out (see ModernMarkdown), so ask for it where it helps a reader skim. */
     const val EMPHASIS_PROMPT =
         "Your replies and plans are shown in a chat panel that renders markdown. Help the reader skim: put the key " +

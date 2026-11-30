@@ -268,6 +268,7 @@ class ClaudeSession(private val workDir: String, private val listener: Listener)
         val options = ClaudeChatSettings.options
         val prompt = listOfNotNull(
             ClaudeCli.EMPHASIS_PROMPT.takeIf { options.emphasisInReplies },
+            ClaudeCli.PLAN_SUMMARY_PROMPT,
             ClaudeCli.PLAN_DIAGRAM_PROMPT.takeIf { options.diagramsInPlans },
             ClaudeCli.PLAN_TODOS_PROMPT.takeIf { options.todosInPlans },
             options.systemPromptAppend?.trim()?.takeIf { it.isNotEmpty() },
