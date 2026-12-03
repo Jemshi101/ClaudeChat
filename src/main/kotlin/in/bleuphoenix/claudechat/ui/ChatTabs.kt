@@ -4,15 +4,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.intellij.ide.DataManager
+import com.intellij.ide.impl.ProjectUtil
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.actionSystem.ActionUpdateThread
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.DefaultActionGroup
+import com.intellij.openapi.actionSystem.Separator
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
-import com.intellij.ide.impl.ProjectUtil
+import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.InputValidator
+import com.intellij.openapi.ui.Messages
+import com.intellij.openapi.ui.popup.JBPopupFactory
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.IdeFocusManager
 import com.intellij.openapi.wm.ToolWindowManager
-import com.intellij.openapi.ui.Messages
-import com.intellij.openapi.util.Disposer
+import com.intellij.ui.awt.RelativePoint
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import `in`.bleuphoenix.claudechat.history.SessionInfo
@@ -21,6 +30,7 @@ import org.jetbrains.jewel.bridge.JewelComposePanel
 import java.awt.BorderLayout
 import java.awt.CardLayout
 import java.awt.Dimension
+import java.awt.MouseInfo
 import javax.swing.JComponent
 import javax.swing.JPanel
 
@@ -51,6 +61,8 @@ class ChatTabs(private val project: Project) : Disposable {
                 onSelect = { select(tabs[it]) },
                 // The close may ask first, and a dialog can't open inside a Compose click handler.
                 onClose = { index -> tabs.getOrNull(index)?.let { tab -> later { close(tab) } } },
+                onMenu = { index -> tabs.getOrNull(index)?.let { tab -> later { showMenu(tab) } } },
+                onRename = { index -> tabs.getOrNull(index)?.let { tab -> later { askRename(tab) } } },
             )
         }
         add(StripHolder(strip.withSwingSizes()), BorderLayout.NORTH)
@@ -122,6 +134,50 @@ class ChatTabs(private val project: Project) : Disposable {
     fun closeOthers(keep: ChatTab) {
         tabs.filter { it != keep }.forEach(::close)
         select(keep)
+    }
+
+    /** Asks for a new name for [tab]'s chat; the name is saved with the chat, so History shows it too. */
+    fun askRename(tab: ChatTab) {
+        val name = Messages.showInputDialog(
+            project,
+            "Name:",
+            "Rename Chat",
+            null,
+            tab.title,
+            object : InputValidator {
+                override fun checkInput(inputString: String?) = !inputString.isNullOrBlank()
+                override fun canClose(inputString: String?) = checkInput(inputString)
+            },
+        )?.trim()
+        if (name.isNullOrEmpty() || name == tab.title || tab !in tabs) return
+        tab.panel.rename(name)
+    }
+
+    /** The tab's right-click menu, at the mouse. */
+    private fun showMenu(tab: ChatTab) {
+        if (tab !in tabs) return
+        fun item(text: String, enabled: Boolean = true, action: () -> Unit) = object : DumbAwareAction(text) {
+            override fun getActionUpdateThread() = ActionUpdateThread.EDT
+            override fun update(e: AnActionEvent) {
+                e.presentation.isEnabled = enabled
+            }
+            override fun actionPerformed(e: AnActionEvent) = action()
+        }
+        val group = DefaultActionGroup(
+            item("Rename Chat…") { askRename(tab) },
+            Separator.getInstance(),
+            item("Close Chat") { close(tab) },
+            item("Close Other Chats", enabled = tabs.size > 1) { closeOthers(tab) },
+        )
+        val popup = JBPopupFactory.getInstance().createActionGroupPopup(
+            null,
+            group,
+            DataManager.getInstance().getDataContext(component),
+            JBPopupFactory.ActionSelectionAid.MNEMONICS,
+            false,
+        )
+        val mouse = MouseInfo.getPointerInfo()?.location
+        if (mouse != null) popup.show(RelativePoint.fromScreen(mouse)) else popup.showUnderneathOf(component)
     }
 
     private fun confirmClose(tab: ChatTab): Boolean = Messages.showOkCancelDialog(

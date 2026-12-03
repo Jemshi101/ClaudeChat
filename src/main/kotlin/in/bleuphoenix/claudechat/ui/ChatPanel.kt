@@ -117,6 +117,7 @@ class ChatPanel(
         onToolSucceeded = { item, result -> if (item.name in FILE_EDITING_TOOLS) item.filePath?.let { fileEdited(it, result) } },
         onTurnEnd = { ranShellCommand ->
             if (ranShellCommand) ide.refreshProject()
+            saveName()
             devSteps.removeFirstOrNull()?.let(::runDevStep)
             if (turnEditedPaths.isNotEmpty()) {
                 reducer.addChanges(turnEditedPaths.toList(), reviews.state)
@@ -378,7 +379,7 @@ class ChatPanel(
 
     private fun sendMessage(text: String, attachments: List<Attachment>) {
         notifier.clear()
-        if (state.items.isEmpty()) onTitle(text.lineSequence().first())
+        if (state.items.isEmpty() && !named) onTitle(text.lineSequence().first())
         reducer.addUserMessage(text, attachments)
         currentTurn = (state.items.last() as UserItem).also { checkpoints.startTurn(it.key) }
         if (slashCommand(text) != null) {
@@ -593,6 +594,32 @@ class ChatPanel(
                 LOG.info("Reopened chat ${session.id} (${state.items.size} items)")
                 then()
             }
+        }
+    }
+
+    // The user named this chat (see rename), so its first message doesn't rename the tab.
+    private var named = false
+
+    // A name not yet saved to the transcript, which the CLI writes only once the chat has started.
+    private var unsavedName: String? = null
+
+    /** Renames the chat: its tab now, and its transcript (as /rename does) so History shows the name too. */
+    fun rename(title: String) {
+        named = true
+        unsavedName = title
+        onTitle(title)
+        saveName()
+    }
+
+    private fun saveName() {
+        val name = unsavedName ?: return
+        val id = session.sessionId ?: return
+        val file = ChatHistory.sessionFile(workDir, id)
+        if (!file.isFile) return
+        unsavedName = null
+        background {
+            runCatching { ChatHistory.rename(SessionInfo(id, file, name, file.lastModified()), name) }
+                .onFailure { LOG.warn("Couldn't save the chat's name", it) }
         }
     }
 

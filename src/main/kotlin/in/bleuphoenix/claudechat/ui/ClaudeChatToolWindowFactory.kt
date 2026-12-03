@@ -26,6 +26,7 @@ class ClaudeChatToolWindowFactory : ToolWindowFactory, DumbAware {
         toolWindow.setTitleActions(listOf(NewChatAction(tabs), HistoryAction(tabs)))
         toolWindow.setAdditionalGearActions(
             DefaultActionGroup(
+                RenameChatAction(tabs),
                 CloseChatAction(tabs),
                 CloseOtherChatsAction(tabs),
                 Separator.getInstance(),
@@ -57,6 +58,16 @@ class ClaudeChatToolWindowFactory : ToolWindowFactory, DumbAware {
 
         override fun actionPerformed(e: AnActionEvent) {
             tabs.selectedPanel?.openHistory()
+        }
+    }
+
+    private class RenameChatAction(private val tabs: ChatTabs) :
+        DumbAwareAction("Rename Chat…", "Give this chat a name; History shows it too", AllIcons.Actions.Edit) {
+
+        override fun getActionUpdateThread() = ActionUpdateThread.EDT
+
+        override fun actionPerformed(e: AnActionEvent) {
+            tabs.selected?.let(tabs::askRename)
         }
     }
 

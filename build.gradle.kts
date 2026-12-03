@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.53.1"
+version = "2.54.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,9 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.54.0: Rename a chat: right-click its tab (or double-click it, or ⚙ → Rename Chat…). The name is
+                  saved with the chat, so History and the terminal's /resume show it too. The tab menu can also close
+                  the chat or the other chats.</li>
               <li>2.53.1: Claude writes a short summary of a plan in the chat before the plan card, and for a revised
                   plan what changed, instead of only after Keep planning.</li>
               <li>2.53.0: Voice input, commands, rules and memory. A mic next to the send button: local Whisper records

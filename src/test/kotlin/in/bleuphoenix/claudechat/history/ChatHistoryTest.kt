@@ -62,6 +62,7 @@ class ChatHistoryTest {
     fun `rename is stored the way the CLI stores it, and delete removes the transcript`() {
         transcript("s1", 1_000_000, user("Hello"))
         val session = ChatHistory.list(project, root.root).single()
+        assertEquals(session.file, ChatHistory.sessionFile(project, "s1", root.root))
         ChatHistory.rename(session, "Greeting")
         assertEquals("Greeting", ChatHistory.list(project, root.root).single().title)
         assertTrue(session.file.readText().contains("""{"type":"custom-title","customTitle":"Greeting","sessionId":"s1"}"""))

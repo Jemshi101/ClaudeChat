@@ -1,7 +1,9 @@
 package `in`.bleuphoenix.claudechat.ui.compose
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,18 +25,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.jewel.ui.component.Text
 
-/** The chats as tabs along the top, each with its own ×; scrolls sideways when they don't fit. */
+/**
+ * The chats as tabs along the top, each with its own ×; scrolls sideways when they don't fit. Right-click or
+ * double-click a tab for [onMenu] or [onRename].
+ */
 @Composable
-fun ChatTabStrip(titles: List<String>, selected: Int, onSelect: (Int) -> Unit, onClose: (Int) -> Unit) {
+fun ChatTabStrip(
+    titles: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onClose: (Int) -> Unit,
+    onMenu: (Int) -> Unit = {},
+    onRename: (Int) -> Unit = {},
+) {
     val colors = chatColors()
     Column(Modifier.fillMaxWidth().background(colors.background)) {
         Row(
@@ -42,15 +58,30 @@ fun ChatTabStrip(titles: List<String>, selected: Int, onSelect: (Int) -> Unit, o
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             titles.forEachIndexed { index, title ->
-                ChatTabView(title, selected = index == selected, onSelect = { onSelect(index) }, onClose = { onClose(index) })
+                ChatTabView(
+                    title,
+                    selected = index == selected,
+                    onSelect = { onSelect(index) },
+                    onClose = { onClose(index) },
+                    onMenu = { onMenu(index) },
+                    onRename = { onRename(index) },
+                )
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.border.copy(alpha = 0.6f)))
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun ChatTabView(title: String, selected: Boolean, onSelect: () -> Unit, onClose: () -> Unit) {
+private fun ChatTabView(
+    title: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    onClose: () -> Unit,
+    onMenu: () -> Unit,
+    onRename: () -> Unit,
+) {
     val colors = chatColors()
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -68,7 +99,13 @@ private fun ChatTabView(title: String, selected: Boolean, onSelect: () -> Unit, 
                 )
                 .hoverable(interaction)
                 .pointerHoverIcon(PointerIcon.Hand)
-                .clickable(onClick = onSelect)
+                .onPointerEvent(PointerEventType.Press) { event ->
+                    if (event.buttons.isSecondaryPressed) {
+                        onSelect()
+                        onMenu()
+                    }
+                }
+                .combinedClickable(onClick = onSelect, onDoubleClick = onRename)
                 .padding(start = 10.dp, end = 5.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
