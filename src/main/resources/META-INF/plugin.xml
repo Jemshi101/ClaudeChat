@@ -8,6 +8,10 @@
         <code>CLAUDE.md</code> files, memory, skills, slash commands and MCP servers work exactly as in the terminal,
         and Claude's changes land in the editor where you can review them one by one.</p>
 
+        <p><b>Use other coding agents too?</b> <a href="https://plugins.jetbrains.com/plugin/36687-agent-chat-suite">Agent
+        Chat Suite</a>, from the same developer, brings this chat to Cursor, Antigravity, OpenAI Codex and GitHub
+        Copilot as well as Claude Code.</p>
+
         <p><img src="https://raw.githubusercontent.com/Jemshi101/ClaudeChat/main/docs/screenshots/1-chat-and-review.png" alt="A chat beside the review tab" width="800"/></p>
 
         <h3>Features</h3>

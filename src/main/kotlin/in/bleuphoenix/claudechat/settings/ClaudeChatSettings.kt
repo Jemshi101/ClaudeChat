@@ -55,6 +55,9 @@ class ClaudeChatSettings : SimplePersistentStateComponent<ClaudeChatSettings.Opt
         /** Chat text size, in percent of the IDE's (see [`in`.bleuphoenix.claudechat.ui.compose.ChatAppearance]). */
         var chatFontPercent by property(100)
 
+        /** Have Claude (Haiku) name each new chat from its first message (see [`in`.bleuphoenix.claudechat.cli.ChatTitler]). */
+        var nameChats by property(true)
+
         /** Ask Claude to bold the key facts in replies and plans, for skimming. */
         var emphasisInReplies by property(true)
 

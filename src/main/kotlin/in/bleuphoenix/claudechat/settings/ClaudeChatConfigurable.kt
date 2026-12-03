@@ -141,6 +141,14 @@ class ClaudeChatConfigurable : BoundConfigurable("Claude Chat Suite") {
                     )
             }
             row {
+                checkBox("Name new chats with Claude")
+                    .bindSelected({ options.nameChats }, { options.nameChats = it })
+                    .comment(
+                        "Haiku gives each chat a short name from its first message, as the terminal does, for its tab " +
+                            "and History. Off: a chat is named after its first message. Right-click a tab to rename it.",
+                    )
+            }
+            row {
                 checkBox("Bold the key points in replies and plans")
                     .bindSelected({ options.emphasisInReplies }, { options.emphasisInReplies = it })
                     .comment("Claude puts conclusions, files to change and risks in bold, so they're easy to skim.")

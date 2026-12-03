@@ -18,6 +18,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.util.Disposer
 import com.intellij.util.concurrency.SequentialTaskExecutor
+import `in`.bleuphoenix.claudechat.cli.ChatTitler
 import `in`.bleuphoenix.claudechat.cli.ClaudeLogin
 import `in`.bleuphoenix.claudechat.cli.ClaudeSession
 import `in`.bleuphoenix.claudechat.cli.CliCatalog
@@ -380,6 +381,7 @@ class ChatPanel(
     private fun sendMessage(text: String, attachments: List<Attachment>) {
         notifier.clear()
         if (state.items.isEmpty() && !named) onTitle(text.lineSequence().first())
+        nameFrom(text)
         reducer.addUserMessage(text, attachments)
         currentTurn = (state.items.last() as UserItem).also { checkpoints.startTurn(it.key) }
         if (slashCommand(text) != null) {
@@ -585,6 +587,7 @@ class ChatPanel(
     /** Shows a past chat's transcript and continues it with `--resume` from the next message. */
     fun load(session: SessionInfo, then: () -> Unit = {}) {
         onTitle(session.title)
+        titled = true
         background {
             val entries = ChatHistory.load(session.file)
             onEdt {
@@ -600,25 +603,55 @@ class ChatPanel(
     // The user named this chat (see rename), so its first message doesn't rename the tab.
     private var named = false
 
-    // A name not yet saved to the transcript, which the CLI writes only once the chat has started.
+    // A name not yet saved to the transcript, which the CLI writes only once the chat has started, and whether
+    // Claude made it up (saved as the CLI's own titles are) rather than the user.
     private var unsavedName: String? = null
+    private var unsavedNameGenerated = false
+
+    // Claude named the chat, or is naming it, or it was continued from History with the name it had.
+    private var titled = false
 
     /** Renames the chat: its tab now, and its transcript (as /rename does) so History shows the name too. */
     fun rename(title: String) {
         named = true
         unsavedName = title
+        unsavedNameGenerated = false
         onTitle(title)
         saveName()
     }
 
+    /**
+     * Has Claude name the chat from its first message that says something (see [ChatTitler]), like the terminal
+     * does; until the name comes, the tab shows the message itself.
+     */
+    private fun nameFrom(message: String) {
+        if (named || titled || !ClaudeChatSettings.options.nameChats) return
+        // Tests drive chats with a fake CLI; they mustn't call the real one.
+        if (ApplicationManager.getApplication().isUnitTestMode) return
+        val words = message.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (words.size < MIN_WORDS_TO_NAME) return
+        titled = true
+        background {
+            val title = ChatTitler.title(message) ?: return@background
+            onEdt {
+                if (named || disposed) return@onEdt
+                unsavedName = title
+                unsavedNameGenerated = true
+                onTitle(title)
+                saveName()
+            }
+        }
+    }
+
     private fun saveName() {
         val name = unsavedName ?: return
+        val generated = unsavedNameGenerated
         val id = session.sessionId ?: return
         val file = ChatHistory.sessionFile(workDir, id)
         if (!file.isFile) return
         unsavedName = null
         background {
-            runCatching { ChatHistory.rename(SessionInfo(id, file, name, file.lastModified()), name) }
+            runCatching { ChatHistory.rename(SessionInfo(id, file, name, file.lastModified()), name, generated) }
                 .onFailure { LOG.warn("Couldn't save the chat's name", it) }
         }
     }
@@ -1176,6 +1209,9 @@ class ChatPanel(
         const val MCP_WATCH_TRIES = 100
         val LOG = logger<ChatPanel>()
         const val STREAM_FLUSH_MS = 50
+
+        /** A first message shorter than this ("hi", "continue") gives Claude nothing to name the chat after. */
+        const val MIN_WORDS_TO_NAME = 3
         val READ_TOOLS = setOf("Read", "Glob", "Grep", "LS", "NotebookRead")
         const val DEV_AUTO_PROMPT = "claudechat.dev.autoPrompt"
         const val DEV_AUTO_MODE = "claudechat.dev.autoMode"

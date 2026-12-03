@@ -5,6 +5,8 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.text.style.TextOverflow
 import `in`.bleuphoenix.claudechat.history.SessionInfo
+import com.intellij.ide.plugins.PluginManagerCore
+import com.intellij.openapi.extensions.PluginId
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -242,7 +244,31 @@ private fun EmptyState(state: ChatState, actions: ChatActions) {
                 modifier = Modifier.widthIn(max = 360.dp),
             )
         }
+        if (!agentChatSuiteInstalled) {
+            Spacer(Modifier.height(18.dp))
+            // Wraps onto two lines in a narrow window.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                modifier = Modifier.widthIn(max = 420.dp),
+            ) {
+                Text("Cursor, Codex, Copilot or Antigravity too?", style = smallStyle(), color = colors.muted)
+                Text(
+                    "Try Agent Chat Suite",
+                    style = smallStyle(),
+                    color = colors.accent,
+                    modifier = Modifier.pointerHoverIcon(PointerIcon.Hand).clickable { actions.openLink(AGENT_CHAT_SUITE_URL) },
+                )
+            }
+        }
     }
+}
+
+/** The sister plugin with the same chat for Cursor, Antigravity, Codex and Copilot as well as Claude Code. */
+private const val AGENT_CHAT_SUITE_URL = "https://plugins.jetbrains.com/plugin/36687-agent-chat-suite"
+
+/** Whether Agent Chat Suite is installed already, so the home screen doesn't suggest it. */
+private val agentChatSuiteInstalled: Boolean by lazy {
+    runCatching { PluginManagerCore.isPluginInstalled(PluginId.getId("in.bleuphoenix.agentchat")) }.getOrDefault(false)
 }
 
 /** A few past chats to pick up where you left off; "View all" opens the history. */

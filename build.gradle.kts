@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.54.0"
+version = "2.55.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,10 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.55.0: Chats get a short name, as in the terminal: Claude (Haiku) names each new chat from its
+                  first message, for its tab and History, instead of showing the message itself. Turn it off in
+                  Settings → Claude Chat Suite; right-click a tab to rename it. For Cursor, Antigravity, Codex and
+                  Copilot as well, see the sister plugin Agent Chat Suite.</li>
               <li>2.54.0: Rename a chat: right-click its tab (or double-click it, or ⚙ → Rename Chat…). The name is
                   saved with the chat, so History and the terminal's /resume show it too. The tab menu can also close
                   the chat or the other chats.</li>

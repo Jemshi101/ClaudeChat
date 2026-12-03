@@ -57,11 +57,14 @@ object ChatHistory {
         lines.mapNotNull { line -> if (line.isBlank()) null else parse(line) }.toList()
     }
 
-    /** Renames the chat the way the CLI's /rename does, so the name shows in the terminal too. */
-    fun rename(session: SessionInfo, title: String) {
+    /**
+     * Renames the chat the way the CLI's /rename does, so the name shows in the terminal too. A [generated] name is
+     * stored as the CLI stores its own titles, so a name the user gives later still wins.
+     */
+    fun rename(session: SessionInfo, title: String, generated: Boolean = false) {
         val entry = JsonObject().apply {
-            addProperty("type", "custom-title")
-            addProperty("customTitle", title)
+            addProperty("type", if (generated) "ai-title" else "custom-title")
+            addProperty(if (generated) "aiTitle" else "customTitle", title)
             addProperty("sessionId", session.id)
         }
         session.file.appendText(entry.toString() + "\n", StandardCharsets.UTF_8)

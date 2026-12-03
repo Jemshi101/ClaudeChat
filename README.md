@@ -5,6 +5,10 @@ and the other JetBrains IDEs. Not made by or affiliated with Anthropic. The plug
 runs your local `claude` CLI in stream-json mode and draws the conversation in a tool window, so your sign-in,
 `CLAUDE.md` files, memory, skills and MCP servers all apply as they do in the terminal.
 
+> **Use other coding agents too?** [Agent Chat Suite](https://plugins.jetbrains.com/plugin/36687-agent-chat-suite)
+> ([GitHub](https://github.com/Jemshi101/AgentChatSuite)), from the same developer, brings this chat to Cursor,
+> Antigravity, OpenAI Codex and GitHub Copilot as well as Claude Code.
+
 **Highlights**
 
 - Chats in tabs, with history (including chats started with `claude` in a terminal), slash commands, `@` file
