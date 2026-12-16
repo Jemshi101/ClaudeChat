@@ -235,6 +235,27 @@ class ChatPanelFlowTest : BasePlatformTestCase() {
         assertTrue("the plan file goes with the message", sentTexts().single().contains(File(planFile).name))
     }
 
+    fun `test a test or analysis command runs without asking, other commands ask`() {
+        File(project.basePath!!, "gradlew").writeText("#!/bin/sh\n")
+        type("ASKBASH ./gradlew :app:testDebugUnitTest --tests '*Login*'")
+        waitFor { !panel.state.busy && panel.state.items.any { it is AssistantTextItem } }
+        assertTrue("not asked", panel.state.items.none { it is PermissionItem })
+
+        type("ASKBASH ./gradlew publish")
+        waitFor { panel.state.items.any { it is PermissionItem } }
+    }
+
+    fun `test with the setting off, a test command asks`() {
+        val options = ClaudeChatSettings.options
+        options.autoApproveTests = false
+        try {
+            type("ASKBASH ./gradlew test")
+            waitFor { panel.state.items.any { it is PermissionItem } }
+        } finally {
+            options.autoApproveTests = true
+        }
+    }
+
     fun `test Ask mode runs the CLI in its normal mode, tells Claude, and declines edits without asking`() {
         panel.selectMode(PermissionMode.CHOICES.first { it.id == "ask" })
         type("ASKEDIT please")

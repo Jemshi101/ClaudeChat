@@ -31,7 +31,7 @@ data class ChatAlert(
             val input = item.input
             fun field(name: String) = input?.get(name)?.takeIf { it.isJsonPrimitive }?.asString
             val (title, body) = when (item.toolName) {
-                "Bash" -> "Claude wants to run a command" to (field("command")?.let(::firstLine) ?: item.detail)
+                "Bash", "PowerShell" -> "Claude wants to run a command" to (field("command")?.let(::firstLine) ?: item.detail)
                 "Edit", "MultiEdit", "Write", "NotebookEdit" ->
                     "Claude wants to edit a file" to ((field("file_path") ?: field("notebook_path"))?.let(::fileName) ?: item.detail)
                 "AskUserQuestion" -> "Claude has a question" to (question(input) ?: item.detail)

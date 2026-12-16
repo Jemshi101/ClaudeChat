@@ -95,6 +95,7 @@ class ReadOnlyCommandsTest {
         "cd ${root.path} && ls src",
         "git status --short && git log --oneline -10 && git diff HEAD~1 -- src",
         "git show HEAD:src/main/Main.kt | head -40",
+        "git --version && flutter --version && dart --version",
         "git branch -a; git branch --show-current; git remote -v; git stash list",
         "git -C src log --format='%h %s' -5",
         "for f in src/main/Main.kt README.md; do echo \"== \$f\"; sed -n '1,5p' \"\$f\"; done",

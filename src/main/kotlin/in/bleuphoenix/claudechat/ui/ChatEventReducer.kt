@@ -27,6 +27,8 @@ class ChatEventReducer(
     private val onTaskCompleted: (subject: String) -> Unit = {},
     /** Claude finished its turn or needs the user; the caller may notify them (see [ChatNotifier]). */
     private val onAlert: (ChatAlert) -> Unit = {},
+    /** The project folder: tool cards show paths in it relative to it, as the project tree does. */
+    private val projectDir: String? = null,
 ) {
 
     // A turn runs from the user's message to its `result`. Events arriving outside a turn
@@ -282,7 +284,7 @@ class ChatEventReducer(
                     val item = ToolItem(
                         key = state.newKey(),
                         name = name,
-                        summary = toolSummary(input),
+                        summary = projectRelative(name, toolSummary(input), projectDir),
                         inputJson = PRETTY.toJson(input),
                         input = input,
                         filePath = input?.str("file_path") ?: input?.str("notebook_path"),
@@ -290,7 +292,7 @@ class ChatEventReducer(
                     )
                     block.str("id")?.let { toolItems[it] = item }
                     if (name in AGENT_TOOLS) item.agent = AgentProgress(type = input?.str("subagent_type"))
-                    if (name == "Bash") ranShellCommand = true
+                    if (name in COMMAND_TOOLS) ranShellCommand = true
                     state.items += item
                     busy("Running $name…")
                 }
@@ -551,7 +553,7 @@ class ChatEventReducer(
         }
     }
 
-    private companion object {
+    internal companion object {
         val PRETTY = GsonBuilder().setPrettyPrinting().create()
 
         /** The tool Claude calls to present a plan and leave plan mode. */
@@ -584,6 +586,16 @@ class ChatEventReducer(
 
         fun JsonObject.str(key: String): String? = get(key)?.takeIf { it.isJsonPrimitive }?.asString
         fun JsonObject.obj(key: String): JsonObject? = get(key)?.takeIf { it.isJsonObject }?.asJsonObject
+
+        /** Commands are shown as Claude wrote them; a `cd` into the project means something there. */
+        private val COMMAND_TOOLS = setOf("Bash", "PowerShell")
+
+        /** A tool card's [summary] with paths in [projectDir] shown relative to it (`src/Main.kt`, not the whole path). */
+        fun projectRelative(tool: String, summary: String, projectDir: String?): String {
+            if (projectDir.isNullOrEmpty() || tool in COMMAND_TOOLS) return summary
+            val base = projectDir.trimEnd('/', '\\')
+            return listOf("$base/", "$base\\").fold(summary) { text, prefix -> text.replace(prefix, "") }
+        }
 
         fun toolSummary(input: JsonObject?): String {
             if (input == null) return ""

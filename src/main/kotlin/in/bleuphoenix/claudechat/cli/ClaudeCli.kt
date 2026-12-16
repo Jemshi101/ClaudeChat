@@ -94,6 +94,10 @@ object ClaudeCli {
             listOf("$home/.local/bin/claude", "/opt/homebrew/bin/claude", "/usr/local/bin/claude")
         }
 
+    /** The command that installs Claude Code on this system, with its maker's installer (see README, Getting started). */
+    fun installCommand(windows: Boolean = SystemInfo.isWindows): String =
+        if (windows) "irm https://claude.ai/install.ps1 | iex" else "curl -fsSL https://claude.ai/install.sh | bash"
+
     /** What `claude` is called on the PATH: on Windows the native installer's .exe or npm's .cmd shim. */
     private val EXECUTABLE_NAMES = if (SystemInfo.isWindows) listOf("claude.exe", "claude.cmd") else listOf("claude")
 

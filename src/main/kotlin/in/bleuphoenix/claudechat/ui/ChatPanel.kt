@@ -23,7 +23,9 @@ import `in`.bleuphoenix.claudechat.cli.ClaudeLogin
 import `in`.bleuphoenix.claudechat.cli.ClaudeSession
 import `in`.bleuphoenix.claudechat.cli.CliCatalog
 import `in`.bleuphoenix.claudechat.cli.InstructionFiles
+import `in`.bleuphoenix.claudechat.cli.PowerShellReadOnly
 import `in`.bleuphoenix.claudechat.cli.ReadOnlyCommands
+import `in`.bleuphoenix.claudechat.cli.TestCommands
 import `in`.bleuphoenix.claudechat.cli.SlashCommand
 import `in`.bleuphoenix.claudechat.history.ChatHistory
 import `in`.bleuphoenix.claudechat.history.SessionInfo
@@ -133,6 +135,7 @@ class ChatPanel(
         onCommands = { CliCatalog.updateCommands(workDir, it) },
         onTaskCompleted = ::tickPlanTodo,
         onAlert = { notifier.alert(it) },
+        projectDir = workDir,
     )
 
     private val notifier = ChatNotifier(
@@ -946,26 +949,41 @@ class ChatPanel(
 
     /**
      * A shell command that only reads files inside the project runs without asking, as Read and Grep do (see
-     * [ReadOnlyCommands]). Returns whether [event] was such a request.
+     * [ReadOnlyCommands]), and so does one that runs the project's tests or code analysis (see [TestCommands]), each
+     * as Settings allows. Returns whether [event] was such a request.
      */
     private fun approveReadOnly(event: JsonObject): Boolean {
-        if (!ClaudeChatSettings.options.autoApproveReads || event.get("type")?.asString != "control_request") return false
+        val options = ClaudeChatSettings.options
+        if (!options.autoApproveReads && !options.autoApproveTests || event.get("type")?.asString != "control_request") return false
         val request = event.getAsJsonObject("request") ?: return false
         if (request.get("subtype")?.asString != "can_use_tool") return false
         val tool = request.get("tool_name")?.asString ?: return false
         val input = request.getAsJsonObject("input") ?: return false
         fun field(name: String) = input.get(name)?.takeIf { it.isJsonPrimitive }?.asString
-        val what = when (tool) {
-            "Bash" -> field("command")?.takeIf { ReadOnlyCommands.isReadOnlyInside(it, File(workDir)) }
+        val project = File(workDir)
+        val (why, what) = when (tool) {
+            // On Windows, Claude Code may run PowerShell instead (its PowerShell tool).
+            "Bash", "PowerShell" -> {
+                val command = field("command") ?: return false
+                val readOnly = ReadOnlyCommands.isReadOnlyInside(command, project) ||
+                    tool == "PowerShell" && PowerShellReadOnly.isReadOnlyInside(command, project)
+                when {
+                    options.autoApproveReads && readOnly -> "Read-only" to command
+                    options.autoApproveTests && TestCommands.isTestOrAnalysis(command, project) -> "Tests or analysis" to command
+                    else -> return false
+                }
+            }
             // Claude's file tools ask for files outside the project, e.g. a design it unzipped into /tmp.
             in READ_TOOLS -> {
+                if (!options.autoApproveReads) return false
                 val paths = listOfNotNull(field("file_path"), field("notebook_path"), field("path"), field("pattern")?.takeIf { tool == "Glob" && isAbsolutePattern(it) })
-                paths.takeIf { it.isNotEmpty() && it.all { p -> ReadOnlyCommands.isReadableInside(p, File(workDir)) } }?.joinToString()
+                if (paths.isEmpty() || !paths.all { p -> ReadOnlyCommands.isReadableInside(p, project) }) return false
+                "Read-only" to paths.joinToString()
             }
-            else -> null
-        } ?: return false
+            else -> return false
+        }
         val requestId = event.get("request_id")?.asString ?: return false
-        LOG.info("Read-only $tool inside the project, allowed: ${what.lineSequence().first().take(200)}")
+        LOG.info("$why $tool inside the project, allowed: ${what.lineSequence().first().take(200)}")
         toCli { session.answerPermission(requestId, true, input) }
         return true
     }

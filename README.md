@@ -179,7 +179,11 @@ NOTICE or README, and in its description or About text.
 - **Read-only commands:** shell commands that only read files inside the project (`grep`, `sed -n`, `cat`, `ls`,
   `find`, `git log`, `dart analyze`, Python scripts that only read…, with `cd`, pipes, `for` loops and heredocs) run
   without asking, and so do copies into the temp folder (`cp file /tmp/x`) and Claude's Read, Glob and Grep on files
-  there. Reading elsewhere outside the project, other writes, or any other program still asks. Settings → Tools → Claude Chat Suite.
+  there. On Windows, read-only PowerShell (`Get-ChildItem`, `Select-String`…) inside the project runs without asking
+  too. Reading elsewhere outside the project, other writes, or any other program still asks. Settings → Tools → Claude Chat Suite.
+- **Tests and code analysis:** Gradle test, check and lint tasks, `flutter test` and `analyze`, `npm test`, `pytest`,
+  `go test` and the like run without asking, when that's the whole command (at most after a `cd` into the project).
+  Turn it off in Settings → Tools → Claude Chat Suite.
 - **Notifications:** when Claude finishes, needs permission, asks a question or has a plan ready while you're
   elsewhere (another app, another tab, the Claude window closed): an IDE notification, shown in the system's
   notification center when Android Studio is in the background, with Open Chat to jump to it. Settings → Tools →

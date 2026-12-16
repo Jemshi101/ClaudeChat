@@ -173,6 +173,15 @@ class ClaudeChatConfigurable : BoundConfigurable("Claude Chat Suite") {
                     )
             }
             row {
+                checkBox("Run tests and code analysis without asking")
+                    .bindSelected({ options.autoApproveTests }, { options.autoApproveTests = it })
+                    .comment(
+                        "Gradle test, check and lint tasks, <code>flutter test</code> and <code>analyze</code>, " +
+                            "<code>npm test</code>, <code>pytest</code>, <code>go test</code>, <code>cargo test</code> and the " +
+                            "like. Tests run the project's own code.",
+                    )
+            }
+            row {
                 checkBox("Task list")
                     .bindSelected({ options.taskList }, { options.taskList = it })
                     .comment("Lets Claude keep a to-do list for longer tasks, shown above the message box.")

@@ -63,7 +63,7 @@ class ChatState {
 
     /** This chat's terminal commands, the latest first, for the activity strip. */
     val shellCommands: List<ToolItem>
-        get() = items.asReversed().filterIsInstance<ToolItem>().filter { it.name == "Bash" }.take(MAX_COMMANDS)
+        get() = items.asReversed().filterIsInstance<ToolItem>().filter { it.name == "Bash" || it.name == "PowerShell" }.take(MAX_COMMANDS)
 
     /** Whether the activity strip above the message box is open. */
     var activityExpanded by mutableStateOf(false)

@@ -82,6 +82,9 @@ class ClaudeChatSettings : SimplePersistentStateComponent<ClaudeChatSettings.Opt
         /** Run shell commands that only read files inside the project without asking (see [`in`.bleuphoenix.claudechat.cli.ReadOnlyCommands]). */
         var autoApproveReads by property(true)
 
+        /** Run test and code analysis commands (Gradle test and lint tasks, flutter test, …) without asking (see [`in`.bleuphoenix.claudechat.cli.TestCommands]). */
+        var autoApproveTests by property(true)
+
         /** Notify when Claude finishes a turn (see [`in`.bleuphoenix.claudechat.ui.ChatNotifier]). */
         var notifyFinished by property(true)
 

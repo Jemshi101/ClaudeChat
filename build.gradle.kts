@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.55.1"
+version = "2.56.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,11 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.56.0: Fewer questions. Tests and code analysis (Gradle test, check and lint tasks, flutter test and
+                  analyze, npm test, pytest, go test…) run without asking; turn it off in Settings → Claude Chat Suite.
+                  On Windows, read-only PowerShell commands inside the project run without asking too, as Bash's do.
+                  Tool cards show files in the project by their path in it. When Claude Code
+                  isn't installed, the chat says the command that installs it. Ported from Agent Chat Suite.</li>
               <li>2.55.1: The chat's scrollbar moves the same way as the conversation: up for older messages.</li>
               <li>2.55.0: Chats get a short name, as in the terminal: Claude (Haiku) names each new chat from its
                   first message, for its tab and History, instead of showing the message itself. Turn it off in

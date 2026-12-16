@@ -97,4 +97,10 @@ class ClaudeCliTest {
         val fresh = ClaudeCli.commandLine("/bin/claude", "/work", null, null, null, forkAtMessage = "uuid-7").parametersList.list
         assertTrue("no session to fork", "--fork-session" !in fresh)
     }
+
+    @Test
+    fun `the install command is the maker's installer for the system`() {
+        assertEquals("irm https://claude.ai/install.ps1 | iex", ClaudeCli.installCommand(windows = true))
+        assertEquals("curl -fsSL https://claude.ai/install.sh | bash", ClaudeCli.installCommand(windows = false))
+    }
 }

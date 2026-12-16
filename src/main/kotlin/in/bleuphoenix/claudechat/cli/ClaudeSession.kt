@@ -263,7 +263,8 @@ class ClaudeSession(private val workDir: String, private val listener: Listener)
 
         val executable = ClaudeCli.findExecutable()
             ?: throw IOException(
-                "Could not find the claude CLI. Install Claude Code, or set its path in Settings → Tools → Claude Chat.",
+                "Could not find the claude CLI. Install Claude Code by running\n${ClaudeCli.installCommand()}\n" +
+                    "in a terminal, or set its path in Settings → Tools → Claude Chat Suite.",
             )
         val options = ClaudeChatSettings.options
         val prompt = listOfNotNull(
