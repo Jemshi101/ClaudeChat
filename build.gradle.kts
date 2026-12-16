@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.55.0"
+version = "2.55.1"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,7 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.55.1: The chat's scrollbar moves the same way as the conversation: up for older messages.</li>
               <li>2.55.0: Chats get a short name, as in the terminal: Claude (Haiku) names each new chat from its
                   first message, for its tab and History, instead of showing the message itself. Turn it off in
                   Settings → Claude Chat Suite; right-click a tab to rename it. For Cursor, Antigravity, Codex and
