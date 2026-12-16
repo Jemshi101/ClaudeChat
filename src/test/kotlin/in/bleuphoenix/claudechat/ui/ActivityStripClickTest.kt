@@ -73,6 +73,60 @@ class ActivityStripClickTest {
 
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
+    fun `a new file deleted again offers only Dismiss, and with only such files left, Clear`() {
+        val state = ChatState()
+        state.review = ReviewState().apply {
+            files += FileReview("/work/a/Gone.kt", "", created = true).apply { update("val g = 1\n"); deleted = true; hunks = emptyList() }
+        }
+        state.editedFiles += "/work/a/Gone.kt"
+        state.activityExpanded = true
+        val hits = clickEverywhere(state)
+        assertEquals("listed, though there's nothing to review", 1, state.changedFiles.size)
+        // Dismiss and Clear both just take it off the list (acceptChanges); nothing opens, nothing is rejected.
+        assertEquals(hits.toString(), setOf("acceptChanges(1)"), hits)
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun `deleting a file that was there before can be rejected or accepted`() {
+        val state = ChatState()
+        state.review = ReviewState().apply {
+            files += FileReview("/work/a/Old.kt", "x\ny\n", created = false).apply { deleted = true }
+        }
+        state.editedFiles += "/work/a/Old.kt"
+        state.activityExpanded = true
+        val hits = clickEverywhere(state)
+        // Its own Reject / Accept and Reject all / Accept all; no file to open, and the Review tab has nothing.
+        assertEquals(hits.toString(), setOf("rejectChanges(1)", "acceptChanges(1)"), hits)
+        assertEquals(2, state.changedFiles.single().removed)
+    }
+
+    /** Renders the open strip and clicks all over it, returning every action reached. */
+    @OptIn(ExperimentalComposeUiApi::class)
+    private fun clickEverywhere(state: ChatState): Set<String> {
+        val scene = ImageComposeScene(440, 200, Density(1f)) { IntUiTheme(isDark = true) { ActivityStrip(state, actions) } }
+        var time = 0L
+        fun frames() = repeat(6) { scene.render(time); time += 50_000_000L }
+        try {
+            frames()
+            val hits = linkedSetOf<String>()
+            for (y in 30 until 200 step 3) for (x in 20 until 440 step 5) {
+                calls.clear()
+                val at = Offset(x.toFloat(), y.toFloat())
+                scene.sendPointerEvent(PointerEventType.Move, at)
+                scene.sendPointerEvent(PointerEventType.Press, at, buttons = PointerButtons(isPrimaryPressed = true), button = PointerButton.Primary)
+                scene.sendPointerEvent(PointerEventType.Release, at, button = PointerButton.Primary)
+                frames()
+                hits += calls
+            }
+            return hits
+        } finally {
+            scene.close()
+        }
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
     fun `a section heading folds and unfolds its rows`() {
         val state = ChatState()
         state.tasks += TaskEntry("1", "Write the parser", "Writing the parser")

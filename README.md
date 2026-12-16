@@ -232,6 +232,9 @@ NOTICE or README, and in its description or About text.
   file by file, with **Accept** and **Reject** on each change, each file, and all of them. Reject puts the old lines
   back (Cmd+Z undoes it; a file Claude created is deleted) and Claude is told about it with your next message. Accept
   just takes the change off the list. A "Files changed" card in the chat shows what's left and reopens the tab.
+  A changed file that's deleted since stays listed, marked **deleted**. Deleting a file that was there before
+  (committed, in a git project, even if Claude never edited it) is a change too: Reject puts the file back, Accept
+  leaves it deleted. A file Claude created and deleted again has only Dismiss.
   The same changes show in the editor: added lines in green, removed lines in red where they were, and Reject /
   Accept under each one. **F7** / **Shift+F7** go to the next / previous change, then on to the next file, as in the
   merge window (only in files with changes waiting, so F7 still steps into code while debugging elsewhere).
@@ -267,7 +270,8 @@ NOTICE or README, and in its description or About text.
   the repository's last 10 commit subjects. The default model from settings is used.
 - **Checkpoints:** "Restore checkpoint" under one of your messages puts every file Claude changed since then back
   as it was (files it created are deleted), after a confirmation listing them. Each file's restore can be undone in
-  its editor. Changes made by shell commands aren't covered. Claude is told with your next message.
+  its editor. Changes made by shell commands aren't covered, except deleting committed files in a git project, which
+  is brought back. Claude is told with your next message.
 - **Repeated failures** show once with a count: when Claude retries a command that fails the same way several times
   in a row, or the same error repeats, the chat shows the last one with **3×** (hover for what it means). The
   activity strip and history keep every call.

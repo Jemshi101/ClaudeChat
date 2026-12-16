@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.56.0"
+version = "2.57.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,11 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.57.0: Deleted files in the changes. A changed file that's deleted since (by Claude, a command or
+                  you) stays in the changed files, marked deleted, instead of showing changes that are gone. Deleting a
+                  file that was there before (committed, in a git project) is a change to review even if Claude never
+                  edited it: Reject puts it back, Accept leaves it deleted, and Restore checkpoint brings it back too.
+                  A file Claude created and deleted again has only Dismiss.</li>
               <li>2.56.0: Fewer questions. Tests and code analysis (Gradle test, check and lint tasks, flutter test and
                   analyze, npm test, pytest, go test…) run without asking; turn it off in Settings → Claude Chat Suite.
                   On Windows, read-only PowerShell commands inside the project run without asking too, as Bash's do.

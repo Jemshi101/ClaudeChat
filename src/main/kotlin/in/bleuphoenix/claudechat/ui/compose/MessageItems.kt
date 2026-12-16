@@ -478,7 +478,10 @@ private fun PlanCard(item: PlanItem, actions: ChatActions) {
 private fun ChangesCard(item: ChangesItem, actions: ChatActions) {
     val colors = chatColors()
     val shape = RoundedCornerShape(10.dp)
-    val pending = item.review.pending.filter { it.path in item.paths }
+    val shown = item.review.shown.filter { it.path in item.paths }
+    // New files deleted since are listed as deleted, with nothing to review; deleting a file that was there before is
+    // a change to accept or reject.
+    val pending = shown.filterNot { it.deleted && it.created }
     Column(
         Modifier
             .fillMaxWidth()
@@ -493,25 +496,36 @@ private fun ChangesCard(item: ChangesItem, actions: ChatActions) {
             DocumentGlyph(colors.muted)
             Text("${filesLabel(item.paths.size).replaceFirstChar { it.uppercase() }} changed", fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            if (pending.isNotEmpty()) Link("Review", onClick = actions::openReview)
+            if (pending.any { !it.deleted }) Link("Review", onClick = actions::openReview)
         }
-        if (pending.isEmpty()) {
+        if (shown.isEmpty()) {
             Text("All changes reviewed", style = smallStyle(), color = colors.muted)
             return@Column
         }
-        pending.forEach { file ->
+        shown.forEach { file ->
             Row(
-                Modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand).clickable { actions.openReview() },
+                Modifier.fillMaxWidth().then(
+                    if (file.deleted) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).clickable { actions.openReview() },
+                ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(file.name, style = monoStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    if (file.created) Text("new", style = smallStyle(), color = colors.success)
+                    Text(
+                        file.name,
+                        style = monoStyle(),
+                        color = if (file.deleted && file.created) colors.muted else colors.text,
+                        textDecoration = if (file.deleted) TextDecoration.LineThrough else null,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (file.deleted) DeletedChip() else if (file.created) Text("new", style = smallStyle(), color = colors.success)
                 }
-                DiffStat(file.added, file.removed)
+                if (!file.deleted || !file.created) DiffStat(file.added, file.removed)
             }
         }
+        if (pending.isEmpty()) return@Column
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
