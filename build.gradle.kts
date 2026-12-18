@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.58.0"
+version = "2.59.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,9 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.59.0: Command cards read at a glance. A shell or PowerShell card shows Claude's short description
+                  of the command (or the programs it runs: "git branch · grep · git push") instead of one long line;
+                  hover to see the command, expand to see it whole, then its output.</li>
               <li>2.58.0: Tests and logs without asking. With "Run tests and code analysis without asking" on, test
                   runs with their output trimmed or chained (./gradlew test 2>&amp;1 | tail -50, flutter analyze &amp;&amp;
                   flutter test) and in PowerShell (.\gradlew.bat test) don't ask. Log files and log folders anywhere

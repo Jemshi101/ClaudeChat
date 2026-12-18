@@ -289,6 +289,7 @@ class ChatEventReducer(
                         input = input,
                         filePath = input?.str("file_path") ?: input?.str("notebook_path"),
                         diffable = name in DIFFABLE_AFTER && input != null,
+                        label = if (name in COMMAND_TOOLS) CommandLabel.of(input, input?.str("command") ?: "") else null,
                     )
                     block.str("id")?.let { toolItems[it] = item }
                     if (name in AGENT_TOOLS) item.agent = AgentProgress(type = input?.str("subagent_type"))

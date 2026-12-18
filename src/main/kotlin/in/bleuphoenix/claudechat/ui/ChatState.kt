@@ -202,6 +202,8 @@ class ToolItem(
     val filePath: String?,
     /** Whether a "Diff" action makes sense after the call ran. */
     val diffable: Boolean,
+    /** For shell commands: a short description shown in place of the command, which the expanded card shows whole. */
+    val label: String? = null,
 ) : ChatItem(key) {
     var status by mutableStateOf(ToolStatus.Running)
     var result by mutableStateOf<String?>(null)
