@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.57.0"
+version = "2.58.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,11 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.58.0: Tests and logs without asking. With "Run tests and code analysis without asking" on, test
+                  runs with their output trimmed or chained (./gradlew test 2>&amp;1 | tail -50, flutter analyze &amp;&amp;
+                  flutter test) and in PowerShell (.\gradlew.bat test) don't ask. Log files and log folders anywhere
+                  (*.log, ~/Library/Logs, Android Studio's logs), adb logcat -d and adb devices can be read too, never
+                  through a folder that holds keys.</li>
               <li>2.57.0: Deleted files in the changes. A changed file that's deleted since (by Claude, a command or
                   you) stays in the changed files, marked deleted, instead of showing changes that are gone. Deleting a
                   file that was there before (committed, in a git project) is a change to review even if Claude never
