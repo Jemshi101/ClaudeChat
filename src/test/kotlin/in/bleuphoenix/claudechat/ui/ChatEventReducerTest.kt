@@ -435,4 +435,14 @@ class ChatEventReducerTest {
         assertEquals("src/Main.kt", ChatEventReducer.projectRelative("Read", "/Users/me/app/src/Main.kt", "$project/"))
         assertEquals("src\\Main.kt", ChatEventReducer.projectRelative("Read", "C:\\app\\src\\Main.kt", "C:\\app"))
     }
+
+    @Test
+    fun `Windows paths are shortened whichever way Claude writes them`() {
+        val project = "C:/Users/me.DC/Documents/gsp1401"
+        assertEquals("cymbal\\agent.py", ChatEventReducer.projectRelative("Edit", "C:\\Users\\me.DC\\Documents\\gsp1401\\cymbal\\agent.py", project))
+        assertEquals(".spec.md", ChatEventReducer.projectRelative("Edit", "c:\\users\\me.dc\\documents\\gsp1401\\.spec.md", project))
+        assertEquals("a.py", ChatEventReducer.projectRelative("Edit", "C:/Users/me.DC/Documents/gsp1401/a.py", "C:\\Users\\me.DC\\Documents\\gsp1401"))
+        // Only the project folder itself, not one whose name starts the same.
+        assertEquals("C:\\Users\\me.DC\\Documents\\gsp14012\\a.py", ChatEventReducer.projectRelative("Edit", "C:\\Users\\me.DC\\Documents\\gsp14012\\a.py", project))
+    }
 }

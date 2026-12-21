@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.59.0"
+version = "2.60.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,9 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.60.0: Windows: edit cards and the changed files show paths relative to the project
+                  (cymbal\agent.py, not C:\Users\…\cymbal\agent.py), and changed files show their name instead of
+                  the whole path.</li>
               <li>2.59.0: Command cards read at a glance. A shell or PowerShell card shows Claude's short description
                   of the command (or the programs it runs: "git branch · grep · git push") instead of one long line;
                   hover to see the command, expand to see it whole, then its output.</li>

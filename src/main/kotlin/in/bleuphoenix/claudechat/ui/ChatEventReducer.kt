@@ -594,8 +594,9 @@ class ChatEventReducer(
         /** A tool card's [summary] with paths in [projectDir] shown relative to it (`src/Main.kt`, not the whole path). */
         fun projectRelative(tool: String, summary: String, projectDir: String?): String {
             if (projectDir.isNullOrEmpty() || tool in COMMAND_TOOLS) return summary
-            val base = projectDir.trimEnd('/', '\\')
-            return listOf("$base/", "$base\\").fold(summary) { text, prefix -> text.replace(prefix, "") }
+            // On Windows the IDE writes C:/Users/… and Claude C:\Users\… (or c:\users\…): match either way.
+            val base = projectDir.trimEnd('/', '\\').split('/', '\\').joinToString("""[/\\]""") { Regex.escape(it) }
+            return Regex("""$base[/\\]""", RegexOption.IGNORE_CASE).replace(summary, "")
         }
 
         fun toolSummary(input: JsonObject?): String {
