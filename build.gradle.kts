@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.60.0"
+version = "2.61.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,10 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.61.0: /btw side questions. Type /btw and a question to ask something quick, even while Claude
+                  works: a separate one-shot run answers it from the conversation so far, in a card above the message
+                  box with Copy and ×. Claude keeps working and isn't sent anything, and the question and answer
+                  aren't kept in the chat.</li>
               <li>2.60.0: Windows: edit cards and the changed files show paths relative to the project
                   (cymbal\agent.py, not C:\Users\…\cymbal\agent.py), and changed files show their name instead of
                   the whole path.</li>

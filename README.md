@@ -160,6 +160,9 @@ NOTICE or README, and in its description or About text.
 - **While Claude works:** a typed message can wait for the task to finish (**Queue**, Enter), reach Claude at its
   next step without stopping it (**Send now**, Alt+Enter), or interrupt the task and go first (**Stop & send**,
   Cmd/Ctrl+Enter). Queued messages have Send now and Stop & send too.
+- **Side questions:** `/btw <question>` asks something quick, even while Claude works. A separate one-shot run
+  answers it from the conversation so far, in a card above the message box (Copy, × to close or cancel). Claude
+  isn't sent anything, and the question and answer aren't kept in the chat.
 - **Slash commands:** type `/` for the CLI's commands and skills (`/compact`, `/context`, `/clear`, `/code-review`,
   …). Enter or Tab completes the name; Enter on a full name sends it. `/` later in a message (after a space) lists
   them too and completes the name in place: the CLI only runs a command that starts the message, but Claude reads a

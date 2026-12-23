@@ -23,6 +23,9 @@ import `in`.bleuphoenix.claudechat.cli.ChatTitler
 import `in`.bleuphoenix.claudechat.cli.ClaudeLogin
 import `in`.bleuphoenix.claudechat.cli.ClaudeSession
 import `in`.bleuphoenix.claudechat.cli.CliCatalog
+import `in`.bleuphoenix.claudechat.edit.InlineEditRunner
+import com.intellij.openapi.progress.EmptyProgressIndicator
+import com.intellij.openapi.progress.ProgressIndicator
 import `in`.bleuphoenix.claudechat.cli.InstructionFiles
 import `in`.bleuphoenix.claudechat.cli.PowerShellReadOnly
 import `in`.bleuphoenix.claudechat.cli.ReadOnlyCommands
@@ -335,6 +338,7 @@ class ChatPanel(
             if (DebugMode.pendingSteps(state) != null) proceedDebugging()
             return
         }
+        if (sideQuestionFromInput()) return
         val editing = state.editing
         if (editing == null) {
             if (switchModelFromInput() || signInFromInput()) return
@@ -350,6 +354,7 @@ class ChatPanel(
     private fun sendFromInput() = takeInput()?.let { (text, attachments) -> sendMessage(text, attachments) }
 
     override fun sendNow() {
+        if (sideQuestionFromInput()) return
         if (!state.busy || state.editing != null || state.input.text.isBlank()) return send()
         // A slash command only runs as a message of its own, so it waits.
         if (slashCommand(state.input.text.toString()) != null) return send()
@@ -357,6 +362,8 @@ class ChatPanel(
     }
 
     override fun stopAndSend() {
+        // A side question doesn't need Claude stopped.
+        if (sideQuestionFromInput()) return
         if (!state.busy || state.editing != null || state.input.text.isBlank()) return send()
         takeInput()?.let { (text, attachments) -> stopThenSend(QueuedMessage(state.newKey(), text, attachments)) }
     }
@@ -387,6 +394,43 @@ class ChatPanel(
         state.queued.add(0, message)
         reducer.requestStop()
         toCli { session.interrupt() }
+    }
+
+    // ---- Side questions (/btw) ------------------------------------------------------------------------------------
+
+    private val sideRuns = HashMap<String, ProgressIndicator>()
+
+    /** A typed `/btw <question>` is answered on the side; Claude isn't sent anything. */
+    private fun sideQuestionFromInput(): Boolean {
+        val question = SideQuestions.question(state.input.text.toString()) ?: return false
+        if (question.isEmpty()) {
+            reducer.addNotice("Type a question after ${SideQuestions.COMMAND}.", isError = false)
+            return true
+        }
+        takeInput()
+        askSideQuestion(question)
+        return true
+    }
+
+    private fun askSideQuestion(question: String) {
+        val item = SideQuestion(state.newKey(), question).also { state.sideQuestions += it }
+        val prompt = SideQuestions.prompt(state.items.toList(), question)
+        val indicator = EmptyProgressIndicator().also { sideRuns[item.key] = it }
+        val model = state.model
+        background {
+            val result = runCatching { InlineEditRunner.run(workDir, prompt, model, indicator, SIDE_QUESTION_FAILED) }
+            onEdt {
+                sideRuns.remove(item.key)
+                if (indicator.isCanceled) return@onEdt
+                result.onSuccess { item.answer = it.trim() }
+                    .onFailure { item.error = it.message ?: SIDE_QUESTION_FAILED }
+            }
+        }
+    }
+
+    override fun dismissSideQuestion(question: SideQuestion) {
+        sideRuns.remove(question.key)?.cancel()
+        state.sideQuestions.remove(question)
     }
 
     /** While Claude works, a message waits its turn; it can still be removed or edited until it's sent. */
@@ -879,7 +923,9 @@ class ChatPanel(
     }
 
     override fun slashChanged(query: String?, start: Int) {
-        state.slash = query?.let { SlashState(it, CliCatalog.match(state.commands, it), start = start) }?.takeIf { it.results.isNotEmpty() }
+        // `/btw` is the plugin's own, listed first; only as the message's start.
+        val commands = if (start == 0) listOf(SideQuestions.SLASH) + state.commands.filter { it.name != SideQuestions.SLASH.name } else state.commands
+        state.slash = query?.let { SlashState(it, CliCatalog.match(commands, it), start = start) }?.takeIf { it.results.isNotEmpty() }
     }
 
     override fun moveSlashSelection(delta: Int) {
@@ -1259,6 +1305,7 @@ class ChatPanel(
     override fun dispose() {
         disposed = true
         voice.cancel()
+        sideRuns.values.forEach { it.cancel() }
         notifier.clear()
         flushTimer.stop()
         pendingPlanPaths.forEach(plans::resolve)
@@ -1300,6 +1347,7 @@ class ChatPanel(
         const val ASK = "ask"
 
         const val COMPACT = "/compact"
+        private const val SIDE_QUESTION_FAILED = "Couldn't answer the side question"
 
         /** Tools that change files or run commands: declined in Ask mode when the CLI asks to run them. */
         val ASK_MODE_DECLINED = setOf("Edit", "MultiEdit", "Write", "NotebookEdit", "Bash", "PowerShell")
