@@ -199,6 +199,10 @@ NOTICE or README, and in its description or About text.
 - **Cursor's commands:** commands in `~/.cursor/commands` are copied to Claude Code's (`~/.claude/commands`) when a
   chat starts, so they're under `/`, and to Antigravity's global workflows when it's installed. A name Claude Code
   already uses gets `-flow`. Off switch in Settings → Tools → Claude Chat Suite.
+- **Custom commands for all projects shared between machines:** **Export to Folder…** and **Import from Folder…** on
+  the Commands page copy every agent's commands (Claude Code, Cursor, Codex, Antigravity) to and from a folder, a
+  network share say, after showing what's new and changed. The folder layout is Agent Chat Suite's, so both can use
+  one folder. Nothing is deleted on either side.
 - **MCP servers:** Settings → Tools → Claude Chat Suite → MCP Servers adds, edits and removes the servers Claude Code
   uses (via `claude mcp`), with their status. API keys go in the system keychain; the config holds
   `${CLAUDE_CHAT_MCP_<NAME>}` instead, which chats fill in (set that variable to use the server from a terminal).

@@ -34,9 +34,10 @@ object CustomCommands {
 
     private val NAME = Regex("[A-Za-z0-9][A-Za-z0-9_.-]*(:[A-Za-z0-9][A-Za-z0-9_.-]*)*")
 
-    fun userDir(): File =
-        System.getenv("CLAUDE_CONFIG_DIR")?.takeIf { it.isNotBlank() }?.let { File(it, "commands") }
-            ?: File(System.getProperty("user.home"), ".claude/commands")
+    /** Claude Code's commands for all projects: in `$CLAUDE_CONFIG_DIR` when set ([env] is for tests), else `~/.claude`. */
+    fun userDir(env: (String) -> String? = System::getenv, home: String = System.getProperty("user.home")): File =
+        env("CLAUDE_CONFIG_DIR")?.takeIf { it.isNotBlank() }?.let { File(it, "commands") }
+            ?: File(home, ".claude/commands")
 
     fun projectDir(workDir: String): File = File(workDir, ".claude/commands")
 

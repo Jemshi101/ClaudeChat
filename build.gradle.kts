@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.62.0"
+version = "2.63.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,10 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.63.0: Export to Folder… and Import from Folder… on the Commands page copy the commands for all
+                  projects of Claude Code, Cursor, Codex and Antigravity to and from a shared folder, to use the same
+                  commands on several machines. It shows what's new and changed first, with a diff; nothing is
+                  deleted.</li>
               <li>2.62.0: Chat tabs with many chats open: the tab bar scrolls with the mouse wheel, ‹ › arrows show
                   while tabs are hidden on that side, and the selected tab (a new chat too) is kept in view. Drag a tab
                   to move it, or use Move Left / Move Right in its right-click menu.</li>
