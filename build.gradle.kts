@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "in.bleuphoenix.claudechat"
-version = "2.61.0"
+version = "2.62.0"
 
 repositories {
     mavenCentral()
@@ -64,6 +64,9 @@ intellijPlatform {
         }
         changeNotes = recentNotes("""
             <ul>
+              <li>2.62.0: Chat tabs with many chats open: the tab bar scrolls with the mouse wheel, ‹ › arrows show
+                  while tabs are hidden on that side, and the selected tab (a new chat too) is kept in view. Drag a tab
+                  to move it, or use Move Left / Move Right in its right-click menu.</li>
               <li>2.61.0: /btw side questions. Type /btw and a question to ask something quick, even while Claude
                   works: a separate one-shot run answers it from the conversation so far, in a card above the message
                   box with Copy and ×. Claude keeps working and isn't sent anything, and the question and answer

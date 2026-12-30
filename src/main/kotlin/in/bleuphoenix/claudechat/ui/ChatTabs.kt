@@ -63,6 +63,8 @@ class ChatTabs(private val project: Project) : Disposable {
                 onClose = { index -> tabs.getOrNull(index)?.let { tab -> later { close(tab) } } },
                 onMenu = { index -> tabs.getOrNull(index)?.let { tab -> later { showMenu(tab) } } },
                 onRename = { index -> tabs.getOrNull(index)?.let { tab -> later { askRename(tab) } } },
+                onMove = { from, to -> tabs.getOrNull(from)?.let { move(it, to - from) } },
+                keys = tabs.map { it.key },
             )
         }
         add(StripHolder(strip.withSwingSizes()), BorderLayout.NORTH)
@@ -131,6 +133,16 @@ class ChatTabs(private val project: Project) : Disposable {
         if (toolWindow == null) select(tab) else toolWindow.activate { select(tab) }
     }
 
+    /** Moves [tab] [by] places (negative: left), within the strip; by dragging it or from its menu. */
+    fun move(tab: ChatTab, by: Int) {
+        val from = tabs.indexOf(tab)
+        if (from < 0) return
+        val to = (from + by).coerceIn(0, tabs.lastIndex)
+        if (to == from) return
+        tabs.removeAt(from)
+        tabs.add(to, tab)
+    }
+
     fun closeOthers(keep: ChatTab) {
         tabs.filter { it != keep }.forEach(::close)
         select(keep)
@@ -165,6 +177,10 @@ class ChatTabs(private val project: Project) : Disposable {
         }
         val group = DefaultActionGroup(
             item("Rename Chat…") { askRename(tab) },
+            Separator.getInstance(),
+            // Disabled when the tab is already at that end.
+            item("Move Left", enabled = tabs.indexOf(tab) > 0) { move(tab, -1) },
+            item("Move Right", enabled = tabs.indexOf(tab) < tabs.lastIndex) { move(tab, 1) },
             Separator.getInstance(),
             item("Close Chat") { close(tab) },
             item("Close Other Chats", enabled = tabs.size > 1) { closeOthers(tab) },

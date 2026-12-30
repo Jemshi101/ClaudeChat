@@ -133,7 +133,9 @@ NOTICE or README, and in its description or About text.
 
 - **Claude** tool window (right sidebar). **+** starts another chat; each chat is its own CLI session in the
   project folder, and its tab is named after it. Each tab has its own **×** (closing a chat that's still working asks
-  first; closing the last one starts a new chat); the ⋮ menu also has Close Chat and Close Other Chats.
+  first; closing the last one starts a new chat); the ⋮ menu also has Close Chat and Close Other Chats. With many
+  chats open the tab bar scrolls (mouse wheel or the ‹ › arrows) and keeps the selected tab in view; drag a tab, or
+  use Move Left / Move Right in its right-click menu, to reorder.
 - **History** (clock button, or "Recent chats" on the welcome screen): past chats in this project, including ones
   started with `claude` in a terminal. Open one to read it and continue where it left off; hover to rename (the
   name shows in the CLI too) or delete.
